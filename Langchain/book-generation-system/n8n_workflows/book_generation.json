@@ -1,0 +1,49 @@
+{
+    "name": "Book Generation Workflow",
+    "nodes": [
+      {
+        "parameters": {},
+        "name": "Start",
+        "type": "n8n-nodes-base.start",
+        "typeVersion": 1,
+        "position": [240, 300]
+      },
+      {
+        "parameters": {
+          "path": "/data/book_input.xlsx"
+        },
+        "name": "Read Excel File",
+        "type": "n8n-nodes-base.readBinaryFile",
+        "typeVersion": 1,
+        "position": [420, 300]
+      },
+      {
+        "parameters": {
+          "url": "http://localhost:8000/api/generate-book",
+          "options": {
+            "sendBody": true,
+            "bodyContentType": "json",
+            "jsonParameters": true,
+            "options": {}
+          },
+          "requestMethod": "POST",
+          "jsonParameters": true,
+          "sendBody": true,
+          "bodyParametersJson": "{\n  \"excel_path\": \"data/book_input.xlsx\"\n}",
+          "ignoreResponseCode": true
+        },
+        "name": "Call Book Generator API (OpenAI→Ollama Fallback)",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 1,
+        "position": [600, 300]
+      }
+    ],
+    "connections": {
+      "Start": {
+        "main": [[{ "node": "Read Excel File", "type": "main", "index": 0 }]]
+      },
+      "Read Excel File": {
+        "main": [[{ "node": "Call Book Generator API", "type": "main", "index": 0 }]]
+      }
+    }
+  }
